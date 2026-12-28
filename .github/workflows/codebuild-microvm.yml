@@ -77,10 +77,11 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 
+      # Noelware/docker-manifest-action@master no longer accepts `images`
+      # and crashes (ReferenceError), so use buildx imagetools instead.
       - name: Build and push Docker manifest
-        id: build-and-push
-        uses: Noelware/docker-manifest-action@master # v0.3.0
-        with:
-          images: ${{ steps.meta.outputs.tags }}-arm64,${{ steps.meta.outputs.tags }}-x86
-          inputs: ${{ steps.meta.outputs.tags }}
-          push: true
+        env:
+          TAG: ${{ steps.meta.outputs.tags }}
+        run: |
+          docker buildx imagetools create -t "$TAG" "$TAG-arm64" "$TAG-x86"
+          docker buildx imagetools inspect "$TAG"
